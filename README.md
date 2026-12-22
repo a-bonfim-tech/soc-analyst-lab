@@ -20,6 +20,18 @@ Defender for Endpoint PowerShell-related alerts → Defender XDR incident → Mi
 
 **Additional strong case:** [SOC-2026-003 — Windows endpoint investigation](03-investigations/SOC-2026-003/CASE_OVERVIEW.md) — real endpoint-generated Windows Security, Sysmon and PowerShell telemetry; severity reassessed from `Medium` to `Low`; closed as authorized benign laboratory activity.
 
+## Five-minute reviewer path
+
+For a focused Tier 1 assessment, review these artifacts in order:
+
+1. **Investigation lifecycle:** [SOC-2026-006 investigation and analyst ticket](03-investigations/SOC-2026-006/investigation.md) — alert intake, endpoint context, Defender XDR disposition and separate Sentinel evidence.
+2. **Escalation judgment:** [SOC-2026-007 phishing investigation](03-investigations/SOC-2026-007/investigation.md) — synthetic email evidence, unresolved user impact and a reasoned Tier 2 handoff.
+3. **Network analysis:** [SOC-2026-005 investigation](03-investigations/SOC-2026-005/investigation.md) — controlled PCAP, TShark/Zeek correlation and bounded conclusions.
+4. **Operational method:** [Tier 1 runbooks](01-runbooks/README.md) — triage, evidence handling, severity and escalation.
+5. **Detection knowledge:** [Detection rule catalog](04-detection-rules/README.md) — Sigma/KQL artifacts and their validation boundaries.
+
+Evidence provenance matters: SOC-2026-003 and SOC-2026-006 include real endpoint/platform-generated evidence from authorized disposable labs; SOC-2026-005 is a controlled network lab; SOC-2026-007 is synthetic. Other cases and individual artifacts have their own stated evidence boundaries. This portfolio does not claim production SOC experience. See [interview defense and provenance](INTERVIEW_DEFENSE.md) and [AI usage and authorship](AI_USAGE.md).
+
 ## Three cases to review
 
 <p align="center">
