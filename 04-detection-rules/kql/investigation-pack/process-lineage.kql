@@ -1,0 +1,12 @@
+// Sentinel / Defender XDR: DeviceProcessEvents
+// Review parent-child process relationships on one endpoint.
+let targetDevice = "REPLACE_WITH_DEVICE_NAME";
+let lookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(lookback)
+| where DeviceName =~ targetDevice
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+          ProcessId, InitiatingProcessFileName, InitiatingProcessCommandLine,
+          InitiatingProcessId, SHA256
+| order by Timestamp desc
+| take 200
