@@ -2,7 +2,7 @@
 
 Hands-on Tier 1 SOC portfolio: alert triage, endpoint and network investigation, evidence correlation, severity assessment, documentation and escalation in controlled laboratories.
 
-**7 documented investigations · 3 Tier 2 escalation decisions · 9 evidence/telemetry categories**
+**7 documented SOC investigations · 3 Tier 2 escalation decisions ([001](03-investigations/SOC-2026-001/escalation.md), [004](03-investigations/SOC-2026-004/escalation.md), [007](03-investigations/SOC-2026-007/escalation.md)) · 9 evidence/telemetry categories**
 
 **Kurzprofil (DE):** Praktisches SOC-Portfolio mit sieben dokumentierten Laboruntersuchungen, SIEM-/EDR-Analyse, Netzwerkforensik und begründeten Eskalationsentscheidungen. Die Nachweise stammen aus kontrollierten Laboren; produktive SOC-Erfahrung wird nicht behauptet.
 
