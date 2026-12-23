@@ -1,5 +1,20 @@
 # SOC-2026-001 — SSH Authentication Investigation
 
+## Current retained-evidence assessment
+
+The [retained evidence review](evidence-review.md) is authoritative for the public evidence boundary. The sanitized excerpt records eight failed password entries, one accepted password entry and a sudo-formatted command referencing a sensitive file. It does not establish a five-minute failure rate, complete chronology, asset inventory, authorization or command outcome.
+
+**Disposition:** Tier 2 review recommended; authorization and compromise unconfirmed. **Priority:** High within the retrospective lab rubric; confidence in malicious intent is low. No containment or real escalation is claimed.
+
+See [timeline](timeline.csv), [evidence review](evidence-review.md) and [escalation artifact](escalation.md) for the retained scope.
+
+---
+
+## Historical scenario archive — not verified observations
+
+The original narrative below is preserved for traceability. Its counts, dates, baseline, authorization and session assertions must not be used as retained evidence or as a real-event timeline. All conclusions in this archive are subordinate to the current evidence review.
+
+
 > **Historical scenario narrative, not a verified real-event timeline.** Read the [retained evidence review](evidence-review.md) first. Counts, dates, baseline and authorization assertions below exceed the retained excerpt and must not be presented as observed facts. The original exercise is preserved for traceability.
 
 ## Purpose
