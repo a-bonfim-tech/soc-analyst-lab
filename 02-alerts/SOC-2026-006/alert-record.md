@@ -23,7 +23,8 @@ Microsoft Defender XDR correlated the alerts into the investigated incident.
 - Vendor incident severity: `Medium`
 - Initial analyst triage severity: `Medium`
 - Final analyst severity: `Informational / benign authorized test activity`
-- Final analyst disposition: `False alert`
+- Original platform/interface classification: `False alert` (historical value preserved)
+- Corrected analyst disposition: `Informational — expected activity (authorized security test)`
 - Final incident status: `Resolved`
 
 The vendor severity is preserved separately from the analyst assessment.
@@ -42,7 +43,7 @@ The reviewed evidence was consistent with the authorized Microsoft Defender for 
 
 No evidence reviewed within the investigation scope established an unauthorized compromise.
 
-The incident was therefore resolved in Microsoft Defender XDR with the interface classification `False alert`.
+The incident was resolved in Microsoft Defender XDR; the interface displayed `False alert`. Retrospective analyst review determined that the correct portfolio disposition is `Informational — expected activity`, because the detection correctly identified an authorized test. See [classification review](../../03-investigations/SOC-2026-006/classification-review.md).
 
 The retained XDR activity export separately records `False positive` and determination `Not malicious`. These values are preserved as distinct platform terminology and are not silently treated as interchangeable.
 
