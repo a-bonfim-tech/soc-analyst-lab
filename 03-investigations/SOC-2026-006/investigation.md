@@ -44,7 +44,7 @@ The observed activity was reconciled with the authorized Microsoft Defender for 
 
 The evidence reviewed in this investigation did not establish an unauthorized compromise.
 
-The final analyst severity was therefore reduced from the initial `Medium` assessment to `Informational`, reflecting benign authorized test activity.
+The final analyst severity was therefore reduced from the initial `Medium` assessment to `Informational`, reflecting benign authorized test activity. The correct analyst disposition is `Informational — expected activity`, not a detection false positive.
 
 The historical Microsoft/vendor severity remains `Medium` and is not overwritten by the analyst assessment.
 
@@ -54,7 +54,7 @@ No material uncertainty remained that required Tier 2 escalation within the defi
 
 The incident was resolved after analyst documentation was recorded in Microsoft Defender XDR.
 
-The incident interface subsequently displayed the resolved classification as `False alert`.
+The incident interface subsequently displayed the resolved classification as `False alert`. Retrospective analyst review corrected the portfolio disposition to `Informational — expected activity (authorized security test)`: the detection was valid and correctly detected the authorized test. The original platform value is preserved, not rewritten. See [classification review](classification-review.md).
 
 The retained XDR activity export separately records determination `Not malicious` and classification `False positive`. These values are preserved as platform-generated terminology and are not treated as interchangeable raw values.
 
