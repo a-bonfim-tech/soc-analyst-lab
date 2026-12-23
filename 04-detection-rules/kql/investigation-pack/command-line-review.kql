@@ -1,0 +1,13 @@
+// Sentinel / Defender XDR: DeviceProcessEvents
+// Review command lines; this query is a triage pivot, not a maliciousness verdict.
+let targetDevice = "REPLACE_WITH_DEVICE_NAME";
+let lookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(lookback)
+| where DeviceName =~ targetDevice
+| where isnotempty(ProcessCommandLine)
+| project Timestamp, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine,
+          ProcessIntegrityLevel, SHA256
+| order by Timestamp desc
+| take 200
