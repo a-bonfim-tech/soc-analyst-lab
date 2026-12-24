@@ -1,0 +1,14 @@
+// Microsoft Sentinel: SecurityEvent
+// Review Windows successful/failed logons (4624/4625).
+// Requires Windows Security event collection into SecurityEvent.
+let targetHost = "REPLACE_WITH_HOSTNAME";
+let lookback = 7d;
+SecurityEvent
+| where TimeGenerated >= ago(lookback)
+| where Computer has targetHost
+| where EventID in (4624, 4625)
+| project TimeGenerated, Computer, EventID, Activity,
+          TargetAccount = TargetUserName, TargetDomainName,
+          LogonType, IpAddress, WorkstationName, ProcessName
+| order by TimeGenerated desc
+| take 200

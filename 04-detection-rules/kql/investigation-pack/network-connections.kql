@@ -1,0 +1,13 @@
+// Sentinel / Defender XDR: DeviceNetworkEvents
+// Correlate endpoint connections with initiating process context.
+let targetDevice = "REPLACE_WITH_DEVICE_NAME";
+let lookback = 7d;
+DeviceNetworkEvents
+| where Timestamp >= ago(lookback)
+| where DeviceName =~ targetDevice
+| project Timestamp, DeviceName, InitiatingProcessAccountName,
+          InitiatingProcessFileName, InitiatingProcessCommandLine,
+          RemoteIP, RemotePort, RemoteUrl, LocalIP, LocalPort,
+          Protocol, ActionType
+| order by Timestamp desc
+| take 200

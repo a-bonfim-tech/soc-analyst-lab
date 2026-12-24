@@ -29,7 +29,7 @@ The final analyst assessment does not alter the historical vendor-assigned sever
 
 The incident was resolved without Tier 2 escalation or containment.
 
-The resolved incident interface displayed `False alert`.
+The resolved incident interface displayed `False alert` (original platform value preserved). The corrected analyst disposition is `Informational — expected activity (authorized security test)`; the detection itself was valid, not a false positive. See [classification review](classification-review.md).
 
 The retained XDR activity export records determination `Not malicious` and classification `False positive`. These platform observations are retained separately and are not normalized into a single raw platform value.
 

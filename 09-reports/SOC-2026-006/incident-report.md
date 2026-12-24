@@ -22,7 +22,8 @@ The reviewed evidence was consistent with the authorized Defender for Endpoint d
 - Vendor incident severity: `Medium`
 - Initial analyst severity: `Medium`
 - Final analyst severity: `Informational`
-- Final analyst disposition: `False alert`
+- Original platform/interface classification: `False alert` (historical value)
+- Corrected analyst disposition: `Informational — expected activity (authorized security test)`
 - Final status: `Resolved`
 - Production impact: none — controlled laboratory scenario
 
@@ -59,7 +60,7 @@ The Microsoft platform severity remained `Medium`.
 
 The analyst initially treated the case as `Medium` while the alert context was investigated. After correlation with the authorized laboratory scenario and review of the retained evidence, the final analyst severity was `Informational`.
 
-The resolved Defender XDR interface displayed the classification `False alert`.
+The resolved Defender XDR interface displayed the historical classification `False alert`. Retrospective analyst review corrects the portfolio disposition to `Informational — expected activity (authorized security test)`: the detection was valid and correctly identified an authorized test. See [classification review](../../03-investigations/SOC-2026-006/classification-review.md).
 
 The retained XDR activity export separately records determination `Not malicious` and classification `False positive`. These are preserved as distinct platform-generated terms and are not normalized into a single raw value.
 

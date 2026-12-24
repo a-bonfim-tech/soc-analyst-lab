@@ -7,7 +7,8 @@
 - Platforms: Microsoft Defender for Endpoint, Microsoft Defender XDR, Microsoft Sentinel
 - Detection source: EDR
 - Vendor incident severity: Medium
-- Final analyst disposition: False alert
+- Original platform/interface classification: False alert (historical value)
+- Corrected analyst disposition: Informational — expected activity (authorized security test)
 - Final status: Resolved
 - Production impact: None — controlled laboratory scenario
 
@@ -19,7 +20,7 @@
 | TRIAGE | Incident ownership was assigned and the case was moved to In Progress. Alert metadata, affected endpoint, user context, MITRE ATT&CK mapping and process evidence were reviewed. |
 | INVESTIGATING | Process-tree evidence and PowerShell execution context were reviewed. Defender Advanced Hunting was executed against endpoint telemetry. Microsoft Sentinel KQL was executed against ingested DeviceProcessEvents telemetry. |
 | DECISION | Evidence was consistent with the authorized Microsoft Defender for Endpoint detection-test activity on the disposable lab endpoint. No evidence reviewed in this investigation established an unauthorized compromise. |
-| CLOSED | Incident classified as False alert and changed to Resolved after analyst documentation was recorded in Microsoft Defender XDR. |
+| CLOSED | Incident changed to Resolved in Microsoft Defender XDR; interface displayed False alert. Retrospective analyst review corrects the portfolio disposition to Informational — expected activity (authorized security test). |
 
 ## Evidence-backed timeline
 
@@ -55,7 +56,7 @@ Microsoft Defender XDR correlated the detections into an incident. The investiga
 
 Defender Advanced Hunting was used to query endpoint process telemetry. Microsoft Sentinel separately received endpoint telemetry through the configured Microsoft security integration, and KQL was executed in the actual Sentinel workspace against DeviceProcessEvents.
 
-The observed activity was reconciled with the authorized Microsoft Defender for Endpoint detection-test scenario. Based on the retained evidence reviewed for this case, the incident was classified as False alert and resolved.
+The observed activity was reconciled with the authorized Microsoft Defender for Endpoint detection-test scenario. Based on the retained evidence and authorized test context, the corrected analyst disposition is Informational — expected activity. The historical platform classification False alert is preserved separately.
 
 ## Evidence boundaries
 
