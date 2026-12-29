@@ -8,11 +8,11 @@ Hands-on Tier 1 SOC portfolio: alert triage, endpoint and network investigation,
 
 ## Start here
 
-**[SOC-2026-003 — Windows endpoint investigation](03-investigations/SOC-2026-003/CASE_OVERVIEW.md)**  
-Best current case: correlated Windows Security 4688, Sysmon and PowerShell 4104 telemetry; reviewed encoded command content; reassessed severity from Medium to Low; documented why the activity was authorized benign lab activity.
-
 **[SOC-2026-006 — EDR-to-SIEM lifecycle](03-investigations/SOC-2026-006/investigation.md)**  
-Genuine Defender alerts, XDR incident correlation and separate Sentinel KQL evidence. Retrospective review corrected the analyst disposition to **Informational — expected activity**; the original platform label is preserved. [Classification review](03-investigations/SOC-2026-006/classification-review.md).
+Best current SOC operations case: genuine Defender alerts, XDR incident correlation and separate Sentinel KQL evidence. Retrospective review corrected the analyst disposition to **Informational — expected activity**; the original platform label is preserved. [Classification review](03-investigations/SOC-2026-006/classification-review.md).
+
+**[SOC-2026-003 — Windows endpoint investigation](03-investigations/SOC-2026-003/CASE_OVERVIEW.md)**  
+Endpoint investigation case: correlated Windows Security 4688, Sysmon and PowerShell 4104 telemetry; reviewed encoded command content; reassessed severity from Medium to Low; documented why the activity was authorized benign lab activity.
 
 **[SOC-2026-007 — phishing investigation](03-investigations/SOC-2026-007/investigation.md)**  
 Synthetic phishing evidence; escalated because user interaction, scope and impact remained unresolved.
