@@ -12,7 +12,7 @@ from sigma.pipelines.microsoftxdr import microsoft_xdr_pipeline
 ROOT = Path(__file__).resolve().parents[1]
 
 RULE = (
-    ROOT / "04-detection-rules/sigma/SOC-2026-004"
+    ROOT / "04-detection-rules/sigma/microsoft-xdr/SOC-2026-004"
     / "registry-run-key-persistence-xdr.yml"
 )
 
