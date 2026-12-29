@@ -1,0 +1,2 @@
+gap003-*.csv -text whitespace=cr-at-eol
+gap003-*.kql -text

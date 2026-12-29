@@ -1,0 +1,19 @@
+﻿let ReferenceTime = datetime(2026-12-29T12:00:00Z);
+let SecurityEvent = datatable(TimeGenerated:datetime, Computer:string, EventID:int, Activity:string, TargetUserName:string, TargetDomainName:string, LogonType:int, IpAddress:string, WorkstationName:string, ProcessName:string)
+[
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-01", 4625, "Failed logon", "labuser", "LAB", 10, "192.0.2.45", "LAB-PC", "lsass.exe",
+    datetime(2026-12-29T11:30:00Z), "SOC-LAB-01", 4624, "Successful logon", "labuser", "LAB", 10, "192.0.2.45", "LAB-PC", "lsass.exe",
+    datetime(2026-12-29T10:00:00Z), "SOC-LAB-01", 4624, "Successful logon", "admin", "LAB", 2, "10.0.0.20", "LAB-PC", "lsass.exe",
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-02", 4625, "Failed logon", "admin", "LAB", 10, "192.0.2.50", "LAB-PC", "lsass.exe",
+    datetime(2026-12-21T12:00:00Z), "SOC-LAB-01", 4625, "Failed logon", "admin", "LAB", 10, "192.0.2.50", "LAB-PC", "lsass.exe",
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-01", 4688, "Process creation", "admin", "LAB", 2, "", "LAB-PC", "cmd.exe"
+];
+let targetHost = "SOC-LAB-01";
+let lookback = 7d;
+SecurityEvent
+| where TimeGenerated >= ReferenceTime - lookback
+| where Computer has targetHost
+| where EventID in (4624, 4625)
+| project TimeGenerated, Computer, EventID, Activity, TargetAccount = TargetUserName, TargetDomainName, LogonType, IpAddress, WorkstationName, ProcessName
+| order by TimeGenerated desc
+| take 200

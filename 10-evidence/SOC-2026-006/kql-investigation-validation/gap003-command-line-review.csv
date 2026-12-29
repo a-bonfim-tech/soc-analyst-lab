@@ -1,0 +1,3 @@
+﻿"Timestamp","AccountName","FileName","ProcessCommandLine","InitiatingProcessFileName","InitiatingProcessCommandLine","ProcessIntegrityLevel","SHA256"
+"29/12/2026, 11:00:00","labuser","powershell.exe","powershell.exe -EncodedCommand LAB_MARKER","winword.exe","winword.exe","Medium",""
+"29/12/2026, 10:00:00","admin","powershell.exe","powershell.exe Get-Date","explorer.exe","explorer.exe","High",""
