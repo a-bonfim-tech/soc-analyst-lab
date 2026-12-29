@@ -25,6 +25,14 @@ Synthetic phishing evidence; escalated because user interaction, scope and impac
 - **Detection:** Sigma, KQL, positive/negative controls and documented validation boundaries.
 - **Engineering:** Python automation, tests, GitHub Actions and reproducible evidence handling.
 
+## Recent technical validation
+
+- **[Sigma / KQL](10-evidence/SOC-2026-004/sigma-xdr-registry-validation/README.md):** Matching translation hashes on macOS ARM64 and physical Kali Linux x86_64; eight synthetic Kusto semantic tests passed (operator-confirmed).
+- **[Linux authentication](10-evidence/SOC-2026-001/physical-linux-auth-validation/README.md):** Controlled SSH and sudo activity correlated across auth.log, journald and auditd; 11 pseudonymized timeline records.
+- **[KQL investigation](10-evidence/SOC-2026-006/kql-investigation-validation/README.md):** Four queries executed against synthetic datasets in Azure Data Explorer; nine verified result records and eight original SHA-256-verified artifacts.
+
+These controlled-lab results do not establish production detection efficacy or new native Sentinel / Defender XDR execution. See the linked evidence for reproduction instructions and limitations.
+
 ## KQL investigation query pack
 
 Four reusable Sentinel investigation queries are provided for process lineage, command-line review, network connections and Windows logons. They are templates, not claims of execution. Replace placeholders and validate table availability and permissions before running.
