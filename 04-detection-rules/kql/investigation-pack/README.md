@@ -27,3 +27,22 @@ These four KQL files are reusable investigation pivots. They are **query templat
 ## Validation state
 
 **KQL_WRITTEN — not runtime-validated.** No live workspace execution or retained result is claimed for these four templates. The existing SOC-2026-006 and SOC-2026-004 evidence packages have their own distinct execution states and must not be conflated with this query pack.
+
+
+## Deterministic ADX validation - GAP-003
+
+On 2026-12-29, all four investigation query templates
+were exercised using deterministic synthetic datasets
+in Azure Data Explorer.
+
+All nine expected result records were confirmed.
+Eight original KQL and CSV artifacts are retained
+with SHA-256 integrity verification.
+
+See the evidence and reproduction instructions:
+
+[GAP-003 validation evidence](../../../10-evidence/SOC-2026-006/kql-investigation-validation/README.md).
+
+This validation does not establish new native Sentinel
+or Defender XDR runtime execution, production schema
+compatibility or production detection efficacy.

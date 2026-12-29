@@ -1,0 +1,16 @@
+﻿let ReferenceTime = datetime(2026-12-29T12:00:00Z);
+let DeviceProcessEvents = datatable(Timestamp:datetime, DeviceName:string, AccountName:string, FileName:string, ProcessCommandLine:string, ProcessId:long, InitiatingProcessFileName:string, InitiatingProcessCommandLine:string, InitiatingProcessId:long, SHA256:string)
+[
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-01", "labuser", "powershell.exe", "powershell.exe -EncodedCommand LAB_MARKER", 4200, "winword.exe", "winword.exe", 3100, "",
+    datetime(2026-12-29T10:00:00Z), "SOC-LAB-01", "admin", "powershell.exe", "powershell.exe Get-Date", 4300, "explorer.exe", "explorer.exe", 3200, "",
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-02", "admin", "notepad.exe", "notepad.exe", 4400, "explorer.exe", "explorer.exe", 3200, "",
+    datetime(2026-12-21T12:00:00Z), "SOC-LAB-01", "admin", "cmd.exe", "cmd.exe", 4500, "explorer.exe", "explorer.exe", 3200, ""
+];
+let targetDevice = "SOC-LAB-01";
+let lookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ReferenceTime - lookback
+| where DeviceName =~ targetDevice
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, ProcessId, InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessId, SHA256
+| order by Timestamp desc
+| take 200

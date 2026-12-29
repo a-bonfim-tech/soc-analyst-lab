@@ -1,0 +1,16 @@
+﻿let ReferenceTime = datetime(2026-12-29T12:00:00Z);
+let DeviceNetworkEvents = datatable(Timestamp:datetime, DeviceName:string, InitiatingProcessAccountName:string, InitiatingProcessFileName:string, InitiatingProcessCommandLine:string, RemoteIP:string, RemotePort:int, RemoteUrl:string, LocalIP:string, LocalPort:int, Protocol:string, ActionType:string)
+[
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-01", "labuser", "powershell.exe", "powershell.exe", "203.0.113.25", 443, "", "10.0.0.5", 51000, "Tcp", "ConnectionSuccess",
+    datetime(2026-12-29T10:00:00Z), "SOC-LAB-01", "admin", "msedge.exe", "msedge.exe", "198.51.100.10", 443, "example.com", "10.0.0.5", 51001, "Tcp", "ConnectionSuccess",
+    datetime(2026-12-29T11:00:00Z), "SOC-LAB-02", "admin", "svchost.exe", "svchost.exe", "10.0.0.10", 53, "", "10.0.0.6", 51002, "Udp", "ConnectionSuccess",
+    datetime(2026-12-21T12:00:00Z), "SOC-LAB-01", "admin", "cmd.exe", "cmd.exe", "192.0.2.10", 443, "", "10.0.0.5", 51003, "Tcp", "ConnectionSuccess"
+];
+let targetDevice = "SOC-LAB-01";
+let lookback = 7d;
+DeviceNetworkEvents
+| where Timestamp >= ReferenceTime - lookback
+| where DeviceName =~ targetDevice
+| project Timestamp, DeviceName, InitiatingProcessAccountName, InitiatingProcessFileName, InitiatingProcessCommandLine, RemoteIP, RemotePort, RemoteUrl, LocalIP, LocalPort, Protocol, ActionType
+| order by Timestamp desc
+| take 200

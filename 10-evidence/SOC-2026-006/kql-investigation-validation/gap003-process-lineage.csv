@@ -1,0 +1,3 @@
+﻿"Timestamp","DeviceName","AccountName","FileName","ProcessCommandLine","ProcessId","InitiatingProcessFileName","InitiatingProcessCommandLine","InitiatingProcessId","SHA256"
+"29/12/2026, 11:00:00","SOC-LAB-01","labuser","powershell.exe","powershell.exe -EncodedCommand LAB_MARKER","4.200","winword.exe","winword.exe","3.100",""
+"29/12/2026, 10:00:00","SOC-LAB-01","admin","powershell.exe","powershell.exe Get-Date","4.300","explorer.exe","explorer.exe","3.200",""

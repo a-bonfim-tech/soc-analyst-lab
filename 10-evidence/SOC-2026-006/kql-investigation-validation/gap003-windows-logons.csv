@@ -1,0 +1,4 @@
+﻿"TimeGenerated","Computer","EventID","Activity","TargetAccount","TargetDomainName","LogonType","IpAddress","WorkstationName","ProcessName"
+"29/12/2026, 11:30:00","SOC-LAB-01","4.624","Successful logon","labuser","LAB","10","192.0.2.45","LAB-PC","lsass.exe"
+"29/12/2026, 11:00:00","SOC-LAB-01","4.625","Failed logon","labuser","LAB","10","192.0.2.45","LAB-PC","lsass.exe"
+"29/12/2026, 10:00:00","SOC-LAB-01","4.624","Successful logon","admin","LAB","2","10.0.0.20","LAB-PC","lsass.exe"

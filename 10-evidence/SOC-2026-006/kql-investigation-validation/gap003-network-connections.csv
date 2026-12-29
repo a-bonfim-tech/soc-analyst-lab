@@ -1,0 +1,3 @@
+﻿"Timestamp","DeviceName","InitiatingProcessAccountName","InitiatingProcessFileName","InitiatingProcessCommandLine","RemoteIP","RemotePort","RemoteUrl","LocalIP","LocalPort","Protocol","ActionType"
+"29/12/2026, 11:00:00","SOC-LAB-01","labuser","powershell.exe","powershell.exe","203.0.113.25","443","","10.0.0.5","51.000","Tcp","ConnectionSuccess"
+"29/12/2026, 10:00:00","SOC-LAB-01","admin","msedge.exe","msedge.exe","198.51.100.10","443","example.com","10.0.0.5","51.001","Tcp","ConnectionSuccess"
