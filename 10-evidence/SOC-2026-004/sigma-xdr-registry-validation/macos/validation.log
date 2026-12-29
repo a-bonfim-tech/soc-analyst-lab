@@ -1,0 +1,10 @@
+ter 29 dez 2026 14:34:39 UTC
+Darwin arm64
+59e13c8af743c6c00365021a67a3ad64229c41c0
+Python: 3.14.11
+pysigma 1.5.1
+pysigma-backend-kusto 1.0.1
+DeviceRegistryEvents
+| where ActionType =~ "RegistryValueSet" and (RegistryValueData contains "\\Users\\Public\\" or RegistryValueData contains "\\AppData\\") and (RegistryValueData endswith ".exe" or RegistryValueData endswith ".exe\"") and RegistryKey endswith "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+Query SHA-256: 99c1c9d121eaf04f6b3226ab88132b81fb7575eab93b29c4540cb55a8d7ceea5
+PASS: cross-platform query hash matches
