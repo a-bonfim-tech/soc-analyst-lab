@@ -118,3 +118,25 @@ A Sigma implementation is available at:
 
 The Sigma rule is syntax-parsed with pySigma and regression-tested against
 positive and negative evidence in the repository.
+
+
+## Physical Linux Validation - GAP-002
+
+Additional controlled validation was performed on
+physical Kali Linux using a macOS SSH client.
+
+The exercise correlated authentication and privileged
+activity across auth.log, journald and auditd.
+
+Historical detection fixtures and two real telemetry
+controls passed. The positive control referenced
+/etc/shadow without reading its contents.
+
+See [physical Linux validation evidence](../10-evidence/SOC-2026-001/physical-linux-auth-validation/README.md).
+
+The original logs remain local. Published evidence
+contains a pseudonymized audit timeline and documented
+correlation results.
+
+Production SIEM efficacy and credential dumping
+are not established by this exercise.
