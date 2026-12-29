@@ -1,0 +1,15 @@
+{
+  "date_utc": "2026-12-29",
+  "execution_time_utc": "14:30",
+  "environment": "Azure Data Explorer help/Samples",
+  "dataset": "inline synthetic datatable",
+  "total": 8,
+  "passed": 8,
+  "failed": 0,
+  "verdict": "PASS",
+  "verification": "operator-confirmed result",
+  "raw_result_export_retained": false,
+  "defender_xdr_runtime_validated": false,
+  "sentinel_runtime_validated": false,
+  "production_efficacy_established": false
+}

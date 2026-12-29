@@ -1,0 +1,27 @@
+datatable(TestId:string, ActionType:string, RegistryKey:string, RegistryValueData:string, Expected:bool)
+[
+    "P01", "RegistryValueSet", @"HKLM\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Users\Public\LabUpdater.exe", true,
+    "P02", "RegistryValueSet", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Users\Lab\AppData\Local\LabUpdater.exe", true,
+    "P03", "RegistryValueSet", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", @"""C:\Users\Public\LabUpdater.exe""", true,
+    "N01", "RegistryValueSet", @"HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce", @"C:\Users\Public\LabUpdater.exe", false,
+    "N02", "RegistryValueSet", @"HKCU\Software\Example\Settings", @"C:\Users\Public\LabUpdater.exe", false,
+    "N03", "RegistryValueSet", @"HKLM\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Program Files\Example\Updater.exe", false,
+    "N04", "RegistryValueDeleted", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", @"C:\Users\Public\LabUpdater.exe", false,
+    "N05", "RegistryValueSet", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run*", @"C:\Users\Public\LabUpdater.exe", false
+]
+| extend Actual = (
+    ActionType =~ "RegistryValueSet"
+    and (RegistryValueData contains "\\Users\\Public\\" or RegistryValueData contains "\\AppData\\")
+    and (RegistryValueData endswith ".exe" or RegistryValueData endswith ".exe\"")
+    and RegistryKey endswith "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+)
+| extend Result = iff(Expected == Actual, "PASS", "FAIL")
+| project TestId, Expected, Actual, Result
+| order by TestId asc
+| summarize Total=count(),
+    Passed=countif(Result == "PASS"),
+    Failed=countif(Result == "FAIL")
+| extend Verdict=iff(
+    Total == 8 and Passed == 8 and Failed == 0,
+    "PASS", "FAIL"
+)

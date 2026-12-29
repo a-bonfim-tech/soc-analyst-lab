@@ -1,0 +1,15 @@
+=== ENVIRONMENT ===
+Tue Dec 29 14:33:07 UTC 2026
+Linux x86_64
+59e13c8af743c6c00365021a67a3ad64229c41c0
+Python 3.14.11
+pysigma 1.5.1
+pysigma-backend-kusto 1.0.1
+
+=== GENERATED KQL ===
+DeviceRegistryEvents
+| where ActionType =~ "RegistryValueSet" and (RegistryValueData contains "\\Users\\Public\\" or RegistryValueData contains "\\AppData\\") and (RegistryValueData endswith ".exe" or RegistryValueData endswith ".exe\"") and RegistryKey endswith "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+
+Query SHA-256: 99c1c9d121eaf04f6b3226ab88132b81fb7575eab93b29c4540cb55a8d7ceea5
+PASS: XDR candidate translation reproduced
+=== WORKTREE ===
