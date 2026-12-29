@@ -115,6 +115,8 @@ jobs:
             -r requirements-sigma-backend.txt
           /tmp/sigma-backend-validation/bin/python -B \
             06-scripts/validate_sigma_backend_translation.py
+          /tmp/sigma-backend-validation/bin/python -B \
+            06-scripts/validate_sigma_xdr_registry.py
 
       - name: Validate Bash syntax
         shell: bash

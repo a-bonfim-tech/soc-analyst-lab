@@ -1,0 +1,32 @@
+author: SOC Analyst Lab
+date: '2026-12-29'
+description: Run value references a Public or AppData executable. Public is a location
+  heuristic, not proof of write permissions; verify effective ACLs. AppData is generally
+  writable in the owning user context. Review provenance; legitimate updaters can
+  match. Microsoft XDR-specific variant using separate registry key and value semantics.
+detection:
+  condition: selection
+  selection:
+    ActionType: RegistryValueSet
+    Details|contains:
+    - \Users\Public\
+    - \AppData\
+    Details|endswith:
+    - .exe
+    - .exe"
+    RegistryKey|endswith: \Software\Microsoft\Windows\CurrentVersion\Run
+falsepositives:
+- Authorized administration or software deployment; validate with asset owner and
+  change record.
+id: ef11703b-ecfd-49de-a265-adbc7ec48b26
+level: medium
+logsource:
+  category: registry_set
+  product: windows
+references:
+- https://attack.mitre.org/techniques/T1547/001/
+status: experimental
+tags:
+- attack.persistence
+- attack.t1547.001
+title: Run Value Referencing Public Or AppData Executable - Microsoft XDR

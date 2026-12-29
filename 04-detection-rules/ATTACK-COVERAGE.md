@@ -49,3 +49,21 @@ No effective ACLs were collected; verify them for the relevant identity and path
 AppData is generally user-writable in the owning user context, not necessarily by
 other accounts. Neither path matching nor a Run value proves malicious intent or
 execution at logon.
+
+
+## Microsoft XDR registry variant - GAP-001
+
+A separate experimental Microsoft XDR variant addresses
+the documented registry-key translation mismatch.
+
+Translation was reproduced on macOS ARM64 and physical
+Kali Linux x86_64 with matching query hashes.
+
+Eight synthetic Kusto tests passed according to the
+operator-confirmed result.
+
+See [validation evidence](../10-evidence/SOC-2026-004/sigma-xdr-registry-validation/README.md).
+
+The original Sysmon rule and historical evidence remain
+unchanged. Production efficacy, Defender XDR runtime
+equivalence and an upstream backend fix are not claimed.
