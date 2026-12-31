@@ -66,8 +66,8 @@ def normalize_synthetic_syslog(line, *, year, utc_offset_minutes):
             tzinfo=timezone(timedelta(minutes=utc_offset_minutes)),
         )
         remote_ip = str(ip_address(auth["ip"]))
-        port = int(auth["port"])
-        if not 1 <= port <= 65535:
+        port = int(auth["port"]) if auth["port"] is not None else None
+        if port is not None and not 1 <= port <= 65535:
             raise ValueError("port outside 1..65535")
     except (ValueError, KeyError, OverflowError) as error:
         raise NormalizationError("invalid date, IP address or port") from error
@@ -119,7 +119,6 @@ def eligible_for_failed_password_sigma(event):
         and event.get("process_name") == "sshd"
         and isinstance(event.get("message"), str)
         and isinstance(event.get("source.ip"), str)
-        and type(event.get("source.port")) is int
     ):
         return False
 
@@ -130,11 +129,11 @@ def eligible_for_failed_password_sigma(event):
     try:
         source_ip = str(ip_address(event["source.ip"]))
         message_ip = str(ip_address(parsed["ip"]))
-        port = int(parsed["port"])
+        port = int(parsed["port"]) if parsed["port"] is not None else None
     except (ValueError, TypeError):
         return False
     return (
         source_ip == message_ip
-        and 1 <= port <= 65535
-        and event["source.port"] == port
+        and (port is None or 1 <= port <= 65535)
+        and event.get("source.port") == port
     )
