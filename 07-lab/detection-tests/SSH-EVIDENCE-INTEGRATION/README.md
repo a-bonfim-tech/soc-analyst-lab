@@ -1,0 +1,38 @@
+# Synthetic SSH evidence integration test
+
+This isolated integration branch pins source snapshots from three still-unmerged PRs and exercises their interfaces together. It does **not** merge those PRs or claim their code is already present on `main`.
+
+## Pinned component snapshots
+
+| Component | Source PR / branch | Source commit | Local snapshot |
+| --- | --- | --- | --- |
+| Zeek metadata matcher | PR #87 / `test/ssh-zeek-metadata-correlation-20261231` | `f29112355898fbdf617b98db1b2017a6a714c61c` | `components/correlate.py` |
+| SSH normalizer | PR #89 / `test/ssh-event-normalization-contract-20261231` | `96e24590f2249be8c6a7298a66f0fe8be0af602f` | `components/normalize.py` |
+| Evidence manifest verifier | PR #90 / `feat/ssh-evidence-manifest-20261231` | `f04fe2f8c603e3e4ddefc95850ca47a72b908602` | `components/verify_manifest.py` |
+
+These are immutable copies for the integration test. If a source PR changes, deliberately refresh the snapshot and update this table; do not silently track branch heads.
+
+## Run
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+  -s 07-lab/detection-tests/SSH-EVIDENCE-INTEGRATION \
+  -p 'test_*.py' -v
+```
+
+The test creates a temporary synthetic host-event file, builds a matching synthetic manifest, verifies its SHA-256/size/custody consistency, normalizes the fabricated OpenSSH event, and passes metadata into the candidate matcher. It also checks tampering, missing provenance, invalid time configuration, and the difference between incomplete and complete connection tuples.
+
+## Expected semantics
+
+- A manifest integrity PASS is **not** source authenticity or proof of authorization.
+- The normalized event must classify as `SYNTHETIC_ONLY`.
+- The synthetic host event intentionally omits destination IP/port, so matching returns `REVIEW`, not `CANDIDATE`.
+- A separately constructed full four-tuple may return `CANDIDATE`, but even that does **not** prove SSH authentication. The fixture's Zeek `auth_success=-` remains unset.
+- A modified evidence file must fail manifest verification before parsing.
+- No physical PCAP, real auth.log/journald record, private Zeek output or identity is used.
+
+The host event and Zeek metadata here deliberately share a **constructed December 2026 test timeline**. They are generated fixtures, not the previously inspected synthetic PCAP from November 2023 and its real Zeek output. Do not combine those separate exercises as co-observed evidence.
+
+## Limitations
+
+This is a test harness with vendored source snapshots, not a production pipeline. It does not acquire evidence, independently verify collector identity or authorization, create signatures/trusted timestamps, or prove custody actions. The snapshots are not yet integrated with the individual PRs through merges. Human review remains deferred and Issue #83 remains open.
