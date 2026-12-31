@@ -2,7 +2,7 @@
 
 **Validation date:** 2026-12-31  
 **Classification:** Synthetic detection-engineering experiment; no physical SSH packets or private authentication logs.  
-**Status:** Operator-reported validation on physical Kali Linux; not production-certified.
+**Status:** Operator-reported manual validation on physical Kali Linux, plus a separate GitHub Actions regression workflow validated in [PR #86](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/86); not production-certified.
 
 ## Objective and provenance
 
@@ -11,7 +11,8 @@ Investigate whether a Sigma `event_count` correlation can detect at least three 
 - Sigma fork: [a-bonfim-tech/sigma](https://github.com/a-bonfim-tech/sigma), branch `feat/linux-sshd-failed-password-detection`, head `491994cca`.
 - Base Sigma rule: `rules/linux/builtin/sshd/lnx_sshd_failed_password.yml`, UUID `66bf63b0-55eb-4fb3-b297-d8e5c5dd5487`.
 - Correlation: `rules/linux/builtin/sshd/correlation_ssh_failed_password.yml`, UUID `56f10b79-2b46-4911-908a-22fba326fd74`.
-- Companion synthetic Python reference: [soc-analyst-lab PR #84](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/84), held separately for human review.
+- Companion synthetic Python detector: [soc-analyst-lab PR #84](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/84), held separately for human review.
+- Executable 10-case SQLite regression: [soc-analyst-lab PR #86](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/86), which passed its GitHub Actions `Repository Validation` job at commit `a48a04e21b19ae1b7339b00abbb21fabe09fe896` on 2026-12-31.
 
 The separate Sigma branch contains **two YAML rule files**. This report does not vendor them into `soc-analyst-lab` or change the prior SSH detector PR.
 
@@ -60,7 +61,7 @@ The translated SQL also used a per-IP time range equivalent to `RANGE BETWEEN 30
 
 ## Reproduction boundary
 
-The documented results came from one-time commands in an operator's Kali terminal, **not committed regression scripts**. Therefore the 10/10 result is historical evidence of a reported test, not yet a reproducible repository CI check. To reproduce, an independent reviewer must obtain the two YAML files at the Sigma fork commit above, run a compatible Sigma CLI + SQLite backend, and execute synthetic cases against a table with:
+The original 10/10 result came from one-time commands in an operator's Kali terminal. A **separate, committed regression suite now exists in [PR #86](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/86)** at `07-lab/detection-tests/SSH-SIGMA-CORRELATION/test_sqlite_correlation.py`. Its GitHub Actions workflow fetched the two external Sigma YAMLs by the pinned fork commit, installed isolated versions of Sigma CLI, pySigma and the SQLite backend, and completed `Repository Validation` successfully. This confirms repeatability in that CI environment, not compatibility with other SIEMs. For independent reproduction, use the commands documented in the [PR #86 test README](https://github.com/a-bonfim-tech/soc-analyst-lab/blob/test/ssh-sigma-sqlite-correlation-20261231/07-lab/detection-tests/SSH-SIGMA-CORRELATION/README.md) with a schema containing:
 
 - `timestamp TEXT` (parseable datetime)
 - `message TEXT`
@@ -76,4 +77,4 @@ Use documentation-range IPs such as `192.0.2.10`; do not import private PCAPs or
 3. **Threshold is intentionally experimental:** three failures over five minutes can occur through user mistakes or stale automation credentials. Operational tuning needs baselines and approval.
 4. **No real incident has been inferred.** Synthetic results are not intrusion evidence.
 5. The official SigmaHQ maintainers closed [PR #6427](https://github.com/SigmaHQ/sigma/pull/6427) on 2026-10-13, stating that they did not yet host correlation rules. Upstream acceptance must be reconfirmed before proposing this branch. See also closed [PR #5792](https://github.com/SigmaHQ/sigma/pull/5792), where a standalone failed-SSH event rule was considered insufficient.
-6. Before promoting this work, create committed automated regression tests and an explicit field-mapping contract, and obtain an independent review. Keep [PR #84](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/84) independent.
+6. Automated regression tests are now committed in [PR #86](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/86), with a passing CI run. Before promoting this work, establish an explicit raw-log-to-normalized-field mapping contract, review cross-backend behavior, and obtain independent human review. Keep [PR #84](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/84) and [PR #86](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/86) independently reviewable.
