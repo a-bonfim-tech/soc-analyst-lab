@@ -22,7 +22,7 @@ The caller supplies the observation window from the packet source; it is **not**
 
 ## Regression coverage
 
-23 stdlib-only `unittest` cases cover exact match; incorrect source/destination IPs and ports; timestamp before/after; wrong process; missing IP, port, timestamp or UID; mismatched Zeek UID/tuple; tolerance and clock shifts; NAT with and without a declared mapping; conflicting known fields even if another field is missing; invalid NaN and malformed interval.
+30 stdlib-only `unittest` cases cover exact match; incorrect source/destination IPs and ports; timestamp before/after; wrong process; missing IP, port, timestamp or UID; mismatched Zeek UID/tuple; tolerance and clock shifts; NAT with and without a declared mapping; conflicting known fields even if another field is missing; invalid NaN and malformed interval; invalid or out-of-range ports; and entirely absent host tuple identifiers.
 
 Run locally from the repository root:
 
