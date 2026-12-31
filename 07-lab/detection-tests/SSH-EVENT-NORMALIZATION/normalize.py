@@ -19,7 +19,7 @@ _AUTH = re.compile(
     r"^(?P<result>Failed password|Accepted publickey) for "
     r"(?:(?P<invalid>invalid user) )?"
     r"(?P<username>[A-Za-z0-9._-]+) from "
-    r"(?P<ip>[0-9A-Fa-f:.]+) port (?P<port>\d+) ssh2$"
+    r"(?P<ip>[0-9A-Fa-f:.]+)(?: port (?P<port>\d+))? ssh2$"
 )
 _MONTHS = {
     "Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4,
