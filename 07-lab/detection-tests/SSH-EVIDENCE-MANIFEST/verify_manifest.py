@@ -106,6 +106,7 @@ def verify_manifest(manifest, evidence_root):
         raise ManifestError("at least one evidence item is required")
 
     seen_ids = set()
+    collected_times = {}
     verified_files = []
     for item in entries:
         if not isinstance(item, dict):
@@ -122,6 +123,7 @@ def verify_manifest(manifest, evidence_root):
         collected = parse_timestamp(item.get("collected_at"))
         if collected > acquired:
             raise ManifestError("evidence collected after manifest acquisition time")
+        collected_times[evidence_id] = collected
         path = _safe_evidence_path(evidence_root, item.get("path"))
         content = path.read_bytes()
         actual_hash = sha256(content).hexdigest()
@@ -150,6 +152,11 @@ def verify_manifest(manifest, evidence_root):
         if not isinstance(event.get("details"), dict):
             raise ManifestError("custody details must be an object")
         event_time = parse_timestamp(event.get("timestamp"))
+        evidence_id = event["evidence_id"]
+        if event_time < collected_times[evidence_id]:
+            raise ManifestError("custody event precedes evidence collection")
+        if event_time > acquired:
+            raise ManifestError("custody event occurs after manifest acquisition time")
         if previous_time is not None and event_time < previous_time:
             raise ManifestError("custody timestamps are not monotonic")
         if event.get("previous_entry_hash") != previous_hash:
