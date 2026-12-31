@@ -159,6 +159,40 @@ class TestSyntheticNormalization(unittest.TestCase):
             })
         )
 
+
+    def test_batch_counts_accepted_and_rejected_without_raw_text(self):
+        batch = module["normalize_synthetic_batch"]
+        result = batch(
+            [FAILED, "not a supported syslog record", ACCEPTED],
+            year=2026, utc_offset_minutes=0,
+        )
+        self.assertEqual(result["summary"]["input_count"], 3)
+        self.assertEqual(result["summary"]["normalized_count"], 2)
+        self.assertEqual(result["summary"]["rejected_count"], 1)
+        self.assertEqual(result["rejected"][0]["index"], 1)
+        self.assertNotIn("line", result["rejected"][0])
+        self.assertFalse(result["summary"]["deduplication_applied"])
+
+    def test_batch_flags_exact_duplicates_without_dropping(self):
+        batch = module["normalize_synthetic_batch"]
+        result = batch(
+            [FAILED, FAILED], year=2026, utc_offset_minutes=0,
+        )
+        self.assertEqual(result["summary"]["normalized_count"], 2)
+        self.assertEqual(result["summary"]["duplicate_candidate_count"], 1)
+        self.assertEqual(
+            result["duplicate_candidates"][0]["first_index"], 0
+        )
+        self.assertEqual(
+            result["duplicate_candidates"][0]["duplicate_index"], 1
+        )
+        self.assertFalse(result["summary"]["deduplication_applied"])
+
+    def test_batch_rejects_string_instead_of_line_iterable(self):
+        batch = module["normalize_synthetic_batch"]
+        with self.assertRaises(TypeError):
+            batch(FAILED, year=2026, utc_offset_minutes=0)
+
     def test_sigma_gate_rejects_unclassified_record(self):
         self.assertFalse(eligible({**self.norm(), "event.synthetic": False}))
 
