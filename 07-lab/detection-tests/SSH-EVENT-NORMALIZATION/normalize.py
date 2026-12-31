@@ -137,3 +137,60 @@ def eligible_for_failed_password_sigma(event):
         and (port is None or 1 <= port <= 65535)
         and event.get("source.port") == port
     )
+
+def normalize_synthetic_batch(lines, *, year, utc_offset_minutes):
+    """Normalize synthetic lines and report rejects/duplicate candidates.
+
+    Exact repeated lines are flagged, never silently dropped: without a
+    trustworthy source event ID/cursor, identical text is not proof of replay.
+    Rejected summaries retain only line index and parser error, not raw text.
+    """
+    import hashlib
+    from collections import Counter
+
+    if isinstance(lines, (str, bytes)):
+        raise TypeError("lines must be an iterable of individual records")
+
+    normalized = []
+    rejected = []
+    duplicate_candidates = []
+    seen = {}
+
+    for index, line in enumerate(lines):
+        try:
+            event = normalize_synthetic_syslog(
+                line, year=year, utc_offset_minutes=utc_offset_minutes
+            )
+        except NormalizationError as error:
+            rejected.append({"index": index, "reason": str(error)})
+            continue
+
+        normalized.append({"index": index, "event": event})
+
+        # This fingerprint identifies exact input repeats for analyst review;
+        # it is not a stable event ID and must not drive automatic deletion.
+        material = f"{year}|{utc_offset_minutes}|{line}".encode("utf-8")
+        fingerprint = hashlib.sha256(material).hexdigest()
+        if fingerprint in seen:
+            duplicate_candidates.append({
+                "first_index": seen[fingerprint],
+                "duplicate_index": index,
+                "fingerprint": fingerprint,
+            })
+        else:
+            seen[fingerprint] = index
+
+    reasons = Counter(item["reason"] for item in rejected)
+    return {
+        "normalized": normalized,
+        "rejected": rejected,
+        "duplicate_candidates": duplicate_candidates,
+        "summary": {
+            "input_count": len(normalized) + len(rejected),
+            "normalized_count": len(normalized),
+            "rejected_count": len(rejected),
+            "duplicate_candidate_count": len(duplicate_candidates),
+            "rejected_by_reason": dict(sorted(reasons.items())),
+            "deduplication_applied": False,
+        },
+    }
