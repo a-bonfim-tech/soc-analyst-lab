@@ -23,7 +23,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
   -p 'test_*.py' -v
 ```
 
-Tests use a temporary file containing a synthetic fixture only. They exercise valid manifests, file tampering, size/hash mismatch, path traversal, absolute paths, symlinks, duplicate IDs, timestamps, custody sequence/hash continuity, claimed-real declarations and rejection of self-certified collector identity.
+Tests use a temporary file containing a synthetic fixture only. They exercise valid manifests, file tampering, size/hash mismatch, path traversal, absolute paths, symlinks, duplicate IDs, timestamps, custody sequence/hash continuity, custody timestamps before collection or after acquisition, claimed-real declarations and rejection of self-certified collector identity.
 
 ## What PASS means — and does not mean
 
