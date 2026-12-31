@@ -5,7 +5,7 @@ source authenticity, authorization or real-world attribution.
 """
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timezone
 
 REPORT_VERSION = "1.0"
 ALLOWED_ASSESSMENTS = {"CANDIDATE", "REVIEW", "REJECT"}
@@ -25,7 +25,7 @@ def _utc_timestamp(value):
         raise ReportError("created_at is invalid") from error
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ReportError("created_at must include timezone offset")
-    return parsed.astimezone().isoformat()
+    return parsed.astimezone(timezone.utc).isoformat().replace('+00:00', 'Z')
 
 
 def build_report(pipeline_result, *, report_id, created_at, evidence_refs):
