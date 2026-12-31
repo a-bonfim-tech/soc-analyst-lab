@@ -119,6 +119,14 @@ jobs:
           /tmp/sigma-backend-validation/bin/python -B \
             06-scripts/validate_sigma_xdr_registry.py
 
+      - name: Validate synthetic SSH evidence manifest integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover \
+            -s 07-lab/detection-tests/SSH-EVIDENCE-MANIFEST \
+            -p 'test_*.py' -v
+
       - name: Validate Bash syntax
         shell: bash
         run: |
