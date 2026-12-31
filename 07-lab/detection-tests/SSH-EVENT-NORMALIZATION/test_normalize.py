@@ -188,6 +188,33 @@ class TestSyntheticNormalization(unittest.TestCase):
         )
         self.assertFalse(result["summary"]["deduplication_applied"])
 
+
+    def test_batch_quarantines_december_to_january_ambiguity(self):
+        batch = module["normalize_synthetic_batch"]
+        dec = FAILED.replace("Dec 31 10:00:00", "Dec 31 23:59:59")
+        jan = FAILED.replace("Dec 31 10:00:00", "Jan  1 00:00:01")
+        result = batch([dec, jan], year=2026, utc_offset_minutes=0)
+        self.assertEqual(result["summary"]["normalized_count"], 1)
+        self.assertEqual(result["summary"]["rejected_count"], 1)
+        self.assertIn("ambiguous year boundary", result["rejected"][0]["reason"])
+
+    def test_batch_quarantines_out_of_order_records(self):
+        batch = module["normalize_synthetic_batch"]
+        later = FAILED.replace("10:00:00", "10:02:00")
+        earlier = FAILED.replace("10:00:00", "10:01:00")
+        result = batch([later, earlier], year=2026, utc_offset_minutes=0)
+        self.assertEqual(result["summary"]["normalized_count"], 1)
+        self.assertEqual(result["summary"]["rejected_count"], 1)
+        self.assertIn("out-of-order", result["rejected"][0]["reason"])
+
+    def test_batch_accepts_chronological_records(self):
+        batch = module["normalize_synthetic_batch"]
+        first = FAILED.replace("10:00:00", "10:01:00")
+        second = FAILED.replace("10:00:00", "10:02:00")
+        result = batch([first, second], year=2026, utc_offset_minutes=0)
+        self.assertEqual(result["summary"]["normalized_count"], 2)
+        self.assertEqual(result["summary"]["rejected_count"], 0)
+
     def test_batch_rejects_string_instead_of_line_iterable(self):
         batch = module["normalize_synthetic_batch"]
         with self.assertRaises(TypeError):
