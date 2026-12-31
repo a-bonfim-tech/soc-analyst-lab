@@ -36,3 +36,20 @@ The host event and Zeek metadata here deliberately share a **constructed Decembe
 ## Limitations
 
 This is a test harness with vendored source snapshots, not a production pipeline. It does not acquire evidence, independently verify collector identity or authorization, create signatures/trusted timestamps, or prove custody actions. The snapshots are not yet integrated with the individual PRs through merges. Human review remains deferred and Issue #83 remains open.
+
+
+## Structured investigation report
+
+`report.py` creates a deterministic, privacy-minimized JSON report from the synthetic pipeline result. It records manifest integrity, source authenticity status, event provenance, network assessment, missing evidence and limitations. It always fixes `authentication_proven=false`; even a `CANDIDATE` assessment cannot promote authentication to proven.
+
+The report includes only evidence IDs and SHA-256 references supplied by the caller. It deliberately omits raw syslog text, usernames, source IP addresses and credentials. It rejects a failed manifest, unverified/real provenance, unknown network classifications, invalid timestamps, duplicate evidence references and malformed hashes.
+
+Run the report tests:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+  -s 07-lab/detection-tests/SSH-EVIDENCE-INTEGRATION \
+  -p 'test_report.py' -v
+```
+
+This report builder is a synthetic demonstration. It is not a signed forensic report, not a case-management record and not an independent analyst conclusion.
