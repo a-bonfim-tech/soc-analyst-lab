@@ -179,6 +179,21 @@ class TestEvidenceManifest(unittest.TestCase):
         with self.assertRaises(ManifestError):
             verify(self.manifest, self.root)
 
+
+    def test_custody_before_collection_rejected(self):
+        event = self.manifest["custody"][0]
+        event["timestamp"] = "2026-12-31T11:58:00Z"
+        event["entry_hash"] = entry_digest(event)
+        with self.assertRaises(ManifestError):
+            verify(self.manifest, self.root)
+
+    def test_custody_after_acquisition_rejected(self):
+        event = self.manifest["custody"][0]
+        event["timestamp"] = "2026-12-31T12:01:00Z"
+        event["entry_hash"] = entry_digest(event)
+        with self.assertRaises(ManifestError):
+            verify(self.manifest, self.root)
+
     def test_claimed_real_authorization_stays_unverified(self):
         self.manifest["evidence_class"] = "claimed_real"
         self.manifest["authorization"]["status"] = (
