@@ -220,6 +220,34 @@ class TestSyntheticNormalization(unittest.TestCase):
         with self.assertRaises(TypeError):
             batch(FAILED, year=2026, utc_offset_minutes=0)
 
+
+    def test_synthetic_provenance_classified(self):
+        classify = module["classify_event_provenance"]
+        self.assertEqual(classify(self.norm()), "SYNTHETIC_ONLY")
+
+    def test_missing_provenance_is_unverified(self):
+        classify = module["classify_event_provenance"]
+        event = self.norm()
+        event.pop("event.provenance")
+        self.assertEqual(classify(event), "UNVERIFIED")
+        self.assertFalse(eligible(event))
+
+    def test_claimed_authorization_is_not_verification(self):
+        classify = module["classify_event_provenance"]
+        event = self.norm()
+        event["event.provenance"]["classification"] = "claimed_authorized"
+        self.assertEqual(
+            classify(event), "CLAIMED_AUTHORIZATION_UNVERIFIED"
+        )
+        self.assertFalse(eligible(event))
+
+    def test_provenance_fingerprint_tampering_is_unverified(self):
+        classify = module["classify_event_provenance"]
+        event = self.norm()
+        event["event.provenance"]["message_sha256"] = "0" * 64
+        self.assertEqual(classify(event), "UNVERIFIED")
+        self.assertFalse(eligible(event))
+
     def test_sigma_gate_rejects_unclassified_record(self):
         self.assertFalse(eligible({**self.norm(), "event.synthetic": False}))
 
