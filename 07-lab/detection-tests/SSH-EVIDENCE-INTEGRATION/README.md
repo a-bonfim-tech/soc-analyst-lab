@@ -53,3 +53,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
 ```
 
 This report builder is a synthetic demonstration. It is not a signed forensic report, not a case-management record and not an independent analyst conclusion.
+
+
+## Pipeline report integration
+
+The test suite now feeds the verified synthetic pipeline result directly into `report.py`. The report references the manifest evidence ID and SHA-256, normalizes its explicitly supplied timestamp to UTC, retains the `REVIEW` classification caused by missing destination fields, and permanently keeps `authentication_proven=false`. Tests confirm that raw syslog message text and source IP are not serialized into the report.
+
+The report is still a synthetic demonstration, not a signed forensic report or independent analyst conclusion.
