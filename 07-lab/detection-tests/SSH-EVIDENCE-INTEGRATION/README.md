@@ -60,3 +60,10 @@ This report builder is a synthetic demonstration. It is not a signed forensic re
 The test suite now feeds the verified synthetic pipeline result directly into `report.py`. The report references the manifest evidence ID and SHA-256, normalizes its explicitly supplied timestamp to UTC, retains the `REVIEW` classification caused by missing destination fields, and permanently keeps `authentication_proven=false`. Tests confirm that raw syslog message text and source IP are not serialized into the report.
 
 The report is still a synthetic demonstration, not a signed forensic report or independent analyst conclusion.
+
+
+## Example output
+
+A complete, privacy-minimized synthetic report is checked in at `examples/synthetic-investigation-report.json`. It is a static example of the report contract, not an independently generated real case record. Its evidence ID and SHA-256 refer only to the generated synthetic fixture. The report retains `network_assessment=REVIEW`, `source_authenticity=NOT_VERIFIED`, and `authentication_proven=false`; it lists the missing evidence and limitations explicitly.
+
+The report deliberately excludes the raw syslog line, username and source IP. Do not reuse the example as a real case report or attach real evidence without a separately approved acquisition and review process.
