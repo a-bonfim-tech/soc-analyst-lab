@@ -19,7 +19,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
   -p 'test_*.py' -v
 ```
 
-The 28 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency. The same suite is added to the main repository-validation workflow in this branch.
+The 30 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency, absent source-port preservation as null, and basic IPv6 address validation. The same suite is added to the main repository-validation workflow in this branch.
 
 ## Evidence and compatibility limits
 
@@ -38,13 +38,13 @@ This PR must remain separate from #84–#88, and Issue #83 remains open until sp
 | Explicit year and UTC offset | **Implemented**, caller-supplied for the synthetic line only |
 | Basic failed-password and accepted-publickey outcomes | **Implemented**, narrow grammar only |
 | Source IP and TCP source port | **Implemented**, must be present in the supported source line |
-| `source.port=null` when absent from raw record | **Not implemented**; missing-port lines are rejected |
+| `source.port=null` when absent from raw record | **Implemented** for the narrow supported message pattern |
 | Missing destination/host metadata | **Implemented** as `null`; not inferred |
 | Sigma preprocessing gate | **Implemented with additional validation**; checks that the message parses, IPs agree and the event claims a synthetic source. Does **not** make the source trustworthy or change Sigma YAML |
 | Unsupported events and exclusion counts | **Partial**: unsupported events raise `NormalizationError`; no batch counting/reporting |
 | Explicit provenance of real sources | **Not implemented**: only `event.source=synthetic` is emitted |
 | Year-boundary ambiguity and deduplication policies | **Not implemented**: callers supply the year; no batch or deduplication |
-| Broad syslog variants, IPv6-specific coverage | **Not validated** beyond the narrow regex parser |
+| Broad syslog variants, IPv6-specific coverage | **Partial**: basic IPv6 address parsing is tested; broad syslog variants and comprehensive IPv6 coverage are not validated |
 | Independent Zeek host/network correlation | **Not implemented**; the unrelated synthetic capture is not contemporaneous |
 
 The compatibility assessment compares the proposed **documentation** in PR #88 with this branch. It does not assert completion of Issue #83 or production safety.
