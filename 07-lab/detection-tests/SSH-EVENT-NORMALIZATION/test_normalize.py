@@ -110,6 +110,34 @@ class TestSyntheticNormalization(unittest.TestCase):
     def test_sigma_gate_rejects_modified_outcome(self):
         self.assertFalse(eligible({**self.norm(), "event.outcome": "unknown"}))
 
+    def test_sigma_gate_rejects_invalid_ip(self):
+        self.assertFalse(eligible({**self.norm(), "source.ip": "999.1.1.1"}))
+
+    def test_sigma_gate_rejects_mismatched_message_ip(self):
+        self.assertFalse(
+            eligible({**self.norm(), "source.ip": "192.0.2.99"})
+        )
+
+    def test_sigma_gate_rejects_unrelated_message(self):
+        self.assertFalse(
+            eligible({**self.norm(), "message": "Failed password for "})
+        )
+
+    def test_sigma_gate_rejects_mismatched_source(self):
+        self.assertFalse(
+            eligible({**self.norm(), "event.source": "auth.log"})
+        )
+
+    def test_sigma_gate_rejects_nonstrict_message_port(self):
+        self.assertFalse(
+            eligible({
+                **self.norm(),
+                "message": self.norm()["message"].replace(
+                    "port 50001", "port 65536"
+                ),
+            })
+        )
+
     def test_sigma_gate_rejects_unclassified_record(self):
         self.assertFalse(eligible({**self.norm(), "event.synthetic": False}))
 
