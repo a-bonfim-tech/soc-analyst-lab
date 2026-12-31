@@ -113,6 +113,11 @@ class TestSyntheticNormalization(unittest.TestCase):
     def test_sigma_gate_rejects_invalid_ip(self):
         self.assertFalse(eligible({**self.norm(), "source.ip": "999.1.1.1"}))
 
+    def test_sigma_gate_rejects_mismatched_message_port(self):
+        self.assertFalse(
+            eligible({**self.norm(), "source.port": 50002})
+        )
+
     def test_sigma_gate_rejects_mismatched_message_ip(self):
         self.assertFalse(
             eligible({**self.norm(), "source.ip": "192.0.2.99"})
