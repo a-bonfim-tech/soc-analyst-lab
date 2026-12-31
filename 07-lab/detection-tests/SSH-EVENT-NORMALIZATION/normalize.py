@@ -104,13 +104,32 @@ def normalize_synthetic_syslog(line, *, year, utc_offset_minutes):
 
 
 def eligible_for_failed_password_sigma(event):
-    """Preprocessing gate; does not change the existing Sigma YAML."""
-    return (
+    """Synthetic preprocessing gate, not evidence of record authenticity.
+
+    Check fields against the same narrow message grammar; a caller must still
+    supply provenance separately. This does not change the Sigma YAML.
+    """
+    if not isinstance(event, dict):
+        return False
+    if not (
         event.get("event.synthetic") is True
+        and event.get("event.source") == "synthetic"
         and event.get("event.outcome") == "failure"
         and event.get("event.action") == "ssh_password_auth"
         and event.get("process_name") == "sshd"
-        and "Failed password for " in event.get("message", "")
+        and isinstance(event.get("message"), str)
         and isinstance(event.get("source.ip"), str)
-        and bool(event["source.ip"])
-    )
+    ):
+        return False
+
+    parsed = _AUTH.fullmatch(event["message"])
+    if parsed is None or parsed["result"] != "Failed password":
+        return False
+
+    try:
+        source_ip = str(ip_address(event["source.ip"]))
+        message_ip = str(ip_address(parsed["ip"]))
+        port = int(parsed["port"])
+    except (ValueError, TypeError):
+        return False
+    return source_ip == message_ip and 1 <= port <= 65535
