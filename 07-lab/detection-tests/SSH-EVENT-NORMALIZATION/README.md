@@ -9,7 +9,8 @@ This is a **strict, synthetic-only** proof of concept for the [proposed event no
 - Explicit `year` and `utc_offset_minutes`; reject unsupported time envelopes rather than inferring a year from the current date. Convert to UTC.
 - Validate a literal client IP and remote TCP port in 1–65535; reject malformed dates, timestamps, ports, IPs, processes and unrelated messages.
 - Produce normalized fields such as `event.time`, `event.original_time`, `event.outcome`, `event.action`, `process_name`, `message`, `source.ip`, `source.port` and `event.synthetic=true`. The unobserved destination and host ID remain `null`.
-- `eligible_for_failed_password_sigma` is a narrow **demonstration preprocessing gate**; it does not change the existing Sigma YAML or prove any authentication.
+- `event.provenance` explicitly classifies generated fixtures and includes a SHA-256 fingerprint over the synthetic message fields. `classify_event_provenance` returns `SYNTHETIC_ONLY`, `UNVERIFIED` or `CLAIMED_AUTHORIZATION_UNVERIFIED`; a claimed authorized source is never treated as independently verified.
+- `eligible_for_failed_password_sigma` requires a consistent synthetic provenance marker and message fingerprint; it does not change the existing Sigma YAML or prove any authentication.
 
 ## Verify
 
@@ -19,7 +20,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
   -p 'test_*.py' -v
 ```
 
-The 37 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency, absent source-port preservation as null, and basic IPv6 address validation, batch reject counts without raw-line retention, and exact-duplicate candidate reporting without automatic deletion, chronological batch validation, and quarantine of ambiguous year-boundary or out-of-order records. The same suite is added to the main repository-validation workflow in this branch.
+The 41 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency, absent source-port preservation as null, and basic IPv6 address validation, batch reject counts without raw-line retention, and exact-duplicate candidate reporting without automatic deletion, chronological batch validation, and quarantine of ambiguous year-boundary or out-of-order records. The same suite is added to the main repository-validation workflow in this branch.
 
 ## Evidence and compatibility limits
 
@@ -48,3 +49,8 @@ This PR must remain separate from #84–#88, and Issue #83 remains open until sp
 | Independent Zeek host/network correlation | **Not implemented**; the unrelated synthetic capture is not contemporaneous |
 
 The compatibility assessment compares the proposed **documentation** in PR #88 with this branch. It does not assert completion of Issue #83 or production safety.
+
+
+### Provenance gate (synthetic-only)
+
+The prototype labels its own generated fixture as `SYNTHETIC_ONLY` and verifies an internal SHA-256 fingerprint over the parsed result, source IP and exact message. Missing or altered provenance becomes `UNVERIFIED`. A record that merely claims authorized collection becomes `CLAIMED_AUTHORIZATION_UNVERIFIED`; this parser has no access to an authorization registry, signed collection manifest, chain-of-custody record or trusted collector identity, so it cannot independently verify real-source authorization or authenticity. The Sigma demonstration gate accepts only internally consistent synthetic fixtures, never claimed real-source events.
