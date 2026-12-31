@@ -119,6 +119,40 @@ jobs:
           /tmp/sigma-backend-validation/bin/python -B \
             06-scripts/validate_sigma_xdr_registry.py
 
+      - name: Validate pinned synthetic SSH Sigma/SQLite correlation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          rules_dir="$(mktemp -d)"
+          venv_dir="$(mktemp -d)"
+          trap 'rm -rf "$rules_dir" "$venv_dir"' EXIT
+
+          commit="491994cca6b8ef5126f54b8ab919c0c08506c6df"
+          url="https://raw.githubusercontent.com/a-bonfim-tech/sigma/$commit/rules/linux/builtin/sshd"
+
+          curl --fail --show-error --silent --location --retry 3 \
+            --output "$rules_dir/lnx_sshd_failed_password.yml" \
+            "$url/lnx_sshd_failed_password.yml"
+
+          curl --fail --show-error --silent --location --retry 3 \
+            --output "$rules_dir/correlation_ssh_failed_password.yml" \
+            "$url/correlation_ssh_failed_password.yml"
+
+          python -m venv "$venv_dir"
+          "$venv_dir/bin/python" -m pip install \
+            --disable-pip-version-check --quiet \
+            sigma-cli==4.2.0 \
+            pysigma==2.6.0 \
+            pysigma-backend-sqlite==2.4.0
+
+          SIGMA_RULES_DIR="$rules_dir" \
+          SIGMA_CLI="$venv_dir/bin/sigma" \
+          PYTHONDONTWRITEBYTECODE=1 \
+            "$venv_dir/bin/python" -m unittest discover \
+              -s 07-lab/detection-tests/SSH-SIGMA-CORRELATION \
+              -p 'test_*.py' -v
+
       - name: Validate Bash syntax
         shell: bash
         run: |
