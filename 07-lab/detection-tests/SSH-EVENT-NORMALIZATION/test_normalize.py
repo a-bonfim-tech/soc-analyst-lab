@@ -39,6 +39,22 @@ class TestSyntheticNormalization(unittest.TestCase):
         self.assertIsNone(event["destination.port"])
         self.assertTrue(eligible(event))
 
+    def test_missing_source_port_preserved_as_null(self):
+        line = FAILED.replace(" port 50001", "")
+        event = self.norm(line)
+        self.assertIsNone(event["source.port"])
+        self.assertTrue(eligible(event))
+
+    def test_ipv6_source_address_normalized(self):
+        line = FAILED.replace("192.0.2.10", "2001:db8::10")
+        event = self.norm(line)
+        self.assertEqual(event["source.ip"], "2001:db8::10")
+        self.assertTrue(eligible(event))
+
+    def test_ipv6_source_address_invalid(self):
+        line = FAILED.replace("192.0.2.10", "2001:db8:::10")
+        self.rejected(line)
+
     def test_accepted_publickey_not_failure(self):
         event = self.norm(ACCEPTED)
         self.assertEqual(event["event.outcome"], "success")
