@@ -20,7 +20,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
   -p 'test_*.py' -v
 ```
 
-The test creates a temporary synthetic host-event file, builds a matching synthetic manifest, verifies its SHA-256/size/custody consistency, normalizes the fabricated OpenSSH event, and passes metadata into the candidate matcher. It also checks tampering, missing provenance, invalid time configuration, and the difference between incomplete and complete connection tuples.
+The integration runner creates a temporary synthetic host-event file, builds a matching synthetic manifest, verifies SHA-256/size/custody consistency, reads only the verified path, normalizes the fabricated OpenSSH event, derives the event timestamp from the normalized record, and passes only available metadata into the candidate matcher. The fail-closed runner verifies the manifest **before** reading/normalizing the referenced file, then classifies provenance and assesses network metadata. It tests content tampering, missing evidence, hash mismatch, custody-chain tampering, path traversal, malformed host events, Zeek UID/tuple mismatches, out-of-window timestamps, missing provenance, and invalid time configuration. Normalizer/matcher spies assert that processing does not advance after an earlier-stage failure.
 
 ## Expected semantics
 
