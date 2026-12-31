@@ -119,6 +119,7 @@ def eligible_for_failed_password_sigma(event):
         and event.get("process_name") == "sshd"
         and isinstance(event.get("message"), str)
         and isinstance(event.get("source.ip"), str)
+        and type(event.get("source.port")) is int
     ):
         return False
 
@@ -132,4 +133,8 @@ def eligible_for_failed_password_sigma(event):
         port = int(parsed["port"])
     except (ValueError, TypeError):
         return False
-    return source_ip == message_ip and 1 <= port <= 65535
+    return (
+        source_ip == message_ip
+        and 1 <= port <= 65535
+        and event["source.port"] == port
+    )
