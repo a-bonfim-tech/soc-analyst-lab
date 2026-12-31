@@ -119,6 +119,15 @@ jobs:
           /tmp/sigma-backend-validation/bin/python -B \
             06-scripts/validate_sigma_xdr_registry.py
 
+      - name: Validate synthetic SSH authentication detector
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python -m unittest discover \
+            -s 07-lab/detection-tests/SSH-AUTH \
+            -p 'test_*.py' \
+            -v
+
       - name: Validate Bash syntax
         shell: bash
         run: |
