@@ -133,6 +133,37 @@ class TestSyntheticZeekMetadata(unittest.TestCase):
     def test_negative_tolerance(self):
         self.check("REJECT", tolerance=-1.0)
 
+    def test_all_host_tuple_fields_missing(self):
+        event = {
+            **EVENT,
+            "source_ip": None,
+            "source_port": None,
+            "destination_ip": None,
+            "destination_port": None,
+        }
+        self.check("REJECT", event)
+
+    def test_invalid_source_port_zero(self):
+        self.check("REJECT", {**EVENT, "source_port": 0})
+
+    def test_invalid_destination_port_overflow(self):
+        self.check("REJECT", {**EVENT, "destination_port": 65536})
+
+    def test_boolean_port_rejected(self):
+        self.check("REJECT", {**EVENT, "source_port": True})
+
+    def test_non_integer_port_rejected(self):
+        self.check("REJECT", {**EVENT, "source_port": "50000.0"})
+
+    def test_invalid_zeek_port_rejected(self):
+        self.check("REJECT", conn={**CONN, "id.orig_p": "65536"})
+
+    def test_missing_port_cannot_hide_other_mismatch(self):
+        self.check(
+            "REJECT",
+            {**EVENT, "source_port": None, "destination_port": 2222},
+        )
+
     def test_invalid_date_window(self):
         self.assertEqual(
             assess(CONN, SSH, EVENT, END, START), "REJECT"
