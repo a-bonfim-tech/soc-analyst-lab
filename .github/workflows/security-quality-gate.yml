@@ -127,6 +127,14 @@ jobs:
             -s 07-lab/detection-tests/SSH-EVIDENCE-INTEGRATION \
             -p 'test_*.py' -v
 
+      - name: Validate synthetic SSH investigation report
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover \
+            -s 07-lab/detection-tests/SSH-EVIDENCE-INTEGRATION \
+            -p 'test_report.py' -v
+
       - name: Validate Bash syntax
         shell: bash
         run: |
