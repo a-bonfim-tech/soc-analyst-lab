@@ -19,7 +19,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
   -p 'test_*.py' -v
 ```
 
-The 33 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency, absent source-port preservation as null, and basic IPv6 address validation, batch reject counts without raw-line retention, and exact-duplicate candidate reporting without automatic deletion. The same suite is added to the main repository-validation workflow in this branch.
+The 34 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries, including malformed source IPs, source/message discrepancies, source classification, invalid message ports, and normalized source-port/message-port consistency, absent source-port preservation as null, and basic IPv6 address validation, batch reject counts without raw-line retention, and exact-duplicate candidate reporting without automatic deletion. The same suite is added to the main repository-validation workflow in this branch.
 
 ## Evidence and compatibility limits
 
