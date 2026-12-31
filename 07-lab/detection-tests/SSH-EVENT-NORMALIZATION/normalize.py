@@ -151,21 +151,40 @@ def normalize_synthetic_batch(lines, *, year, utc_offset_minutes):
     if isinstance(lines, (str, bytes)):
         raise TypeError("lines must be an iterable of individual records")
 
+    from datetime import datetime
+
     normalized = []
     rejected = []
     duplicate_candidates = []
     seen = {}
+    last_timestamp = None
 
     for index, line in enumerate(lines):
         try:
             event = normalize_synthetic_syslog(
                 line, year=year, utc_offset_minutes=utc_offset_minutes
             )
+            event_timestamp = datetime.fromisoformat(
+                event["event.time"].replace("Z", "+00:00")
+            )
         except NormalizationError as error:
             rejected.append({"index": index, "reason": str(error)})
             continue
 
+        # A backwards timestamp may be an unresolved Dec/Jan year rollover or
+        # out-of-order input. Quarantine it; never infer a new year or reorder.
+        if last_timestamp is not None and event_timestamp < last_timestamp:
+            rejected.append({
+                "index": index,
+                "reason": (
+                    "timestamp regression: ambiguous year boundary "
+                    "or out-of-order input"
+                ),
+            })
+            continue
+
         normalized.append({"index": index, "event": event})
+        last_timestamp = event_timestamp
 
         # This fingerprint identifies exact input repeats for analyst review;
         # it is not a stable event ID and must not drive automatic deletion.
@@ -192,5 +211,8 @@ def normalize_synthetic_batch(lines, *, year, utc_offset_minutes):
             "duplicate_candidate_count": len(duplicate_candidates),
             "rejected_by_reason": dict(sorted(reasons.items())),
             "deduplication_applied": False,
+            "chronology_policy": (
+                "quarantine backwards timestamps; never infer year or reorder"
+            ),
         },
     }
