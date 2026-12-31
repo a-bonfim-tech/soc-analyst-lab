@@ -5,6 +5,7 @@ scope. Deliberately rejects unsupported messages and missing time provenance.
 """
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
+import hashlib
 import re
 
 PARSER_VERSION = "synthetic-ssh-normalizer-v1"
@@ -98,9 +99,54 @@ def normalize_synthetic_syslog(line, *, year, utc_offset_minutes):
         "destination.port": None,
         "host.id": None,
         "event.source": "synthetic",
+        "event.provenance": {
+            "classification": "synthetic_fixture",
+            "source_kind": "generated_test_fixture",
+            "message_sha256": hashlib.sha256(
+                auth["result"].encode("utf-8")
+                + b"|" + auth["ip"].encode("utf-8")
+                + b"|" + match["message"].encode("utf-8")
+            ).hexdigest(),
+            "independently_verified": False,
+            "authorization_status": "not_applicable_synthetic",
+        },
         "event.parser_version": PARSER_VERSION,
         "event.synthetic": True,
     }
+
+
+def classify_event_provenance(event):
+    """Classify declared provenance; never authenticate an external source."""
+    if not isinstance(event, dict):
+        return "UNVERIFIED"
+    provenance = event.get("event.provenance")
+    if not isinstance(provenance, dict):
+        return "UNVERIFIED"
+    if provenance.get("classification") == "claimed_authorized":
+        return "CLAIMED_AUTHORIZATION_UNVERIFIED"
+    message = event.get("message")
+    if not isinstance(message, str):
+        return "UNVERIFIED"
+    if not (
+        event.get("event.synthetic") is True
+        and event.get("event.source") == "synthetic"
+        and provenance.get("classification") == "synthetic_fixture"
+        and provenance.get("source_kind") == "generated_test_fixture"
+        and provenance.get("independently_verified") is False
+        and provenance.get("authorization_status") == "not_applicable_synthetic"
+    ):
+        return "UNVERIFIED"
+    parsed = _AUTH.fullmatch(message)
+    if parsed is None:
+        return "UNVERIFIED"
+    expected = hashlib.sha256(
+        parsed["result"].encode("utf-8")
+        + b"|" + parsed["ip"].encode("utf-8")
+        + b"|" + message.encode("utf-8")
+    ).hexdigest()
+    if provenance.get("message_sha256") != expected:
+        return "UNVERIFIED"
+    return "SYNTHETIC_ONLY"
 
 
 def eligible_for_failed_password_sigma(event):
@@ -110,6 +156,8 @@ def eligible_for_failed_password_sigma(event):
     supply provenance separately. This does not change the Sigma YAML.
     """
     if not isinstance(event, dict):
+        return False
+    if classify_event_provenance(event) != "SYNTHETIC_ONLY":
         return False
     if not (
         event.get("event.synthetic") is True
