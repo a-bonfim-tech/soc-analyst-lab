@@ -16,14 +16,28 @@ def _valid(value):
     return value is not None and value not in ("", "-", "(empty)")
 
 
+def _port(value):
+    """Require a genuine TCP/UDP port, rejecting booleans and coercion."""
+    if isinstance(value, bool):
+        raise ValueError("Boolean is not a port")
+    if not isinstance(value, (str, int)):
+        raise ValueError("Port must be string or integer")
+    if isinstance(value, str) and not value.isdecimal():
+        raise ValueError("Port is not a decimal integer")
+    port = int(value)
+    if not 1 <= port <= 65535:
+        raise ValueError("Port out of range")
+    return port
+
+
 def _tuple_from_zeek(record):
     values = tuple(record.get(field) for field in FIELDS)
     if not all(_valid(v) for v in values):
         return None
     try:
         return (
-            str(ip_address(values[0])), int(values[1]),
-            str(ip_address(values[2])), int(values[3]),
+            str(ip_address(values[0])), _port(values[1]),
+            str(ip_address(values[2])), _port(values[3]),
         )
     except (ValueError, TypeError):
         return None
@@ -88,6 +102,11 @@ def assess(conn, ssh, event, capture_start, capture_end,
             return REVIEW
 
     if event_tuple is None:
+        # Reject an entirely absent tuple; REVIEW requires at least one
+        # usable identifier and no contradiction in the fields provided.
+        event_fields = ("source_ip", "source_port", "destination_ip", "destination_port")
+        if not any(_valid(event.get(field)) for field in event_fields):
+            return REJECT
         # Missing fields are ambiguous only when all known identifiers agree.
         # A conflicting known value should never be obscured by a missing one.
         comparisons = (
@@ -101,7 +120,7 @@ def assess(conn, ssh, event, capture_start, capture_end,
             if raw is None or raw in ("", "-", "(empty)"):
                 continue
             try:
-                actual = str(ip_address(raw)) if field.endswith("_ip") else int(raw)
+                actual = str(ip_address(raw)) if field.endswith("_ip") else _port(raw)
             except (TypeError, ValueError):
                 return REJECT
             if actual != expected:
