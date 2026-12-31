@@ -1,0 +1,118 @@
+"""Synthetic-only regression tests for the proposed SSH normalization contract."""
+import runpy
+import unittest
+from pathlib import Path
+
+module = runpy.run_path(str(Path(__file__).with_name("normalize.py")))
+normalize = module["normalize_synthetic_syslog"]
+eligible = module["eligible_for_failed_password_sigma"]
+NormalizationError = module["NormalizationError"]
+
+FAILED = (
+    "Dec 31 10:00:00 lab-host sshd[100]: Failed password for invalid "
+    "user test from 192.0.2.10 port 50001 ssh2"
+)
+ACCEPTED = (
+    "Dec 31 10:02:00 lab-host sshd[101]: Accepted publickey for test "
+    "from 192.0.2.10 port 50002 ssh2"
+)
+
+
+class TestSyntheticNormalization(unittest.TestCase):
+    def norm(self, line=FAILED, *, year=2026, utc_offset_minutes=0):
+        return normalize(line, year=year, utc_offset_minutes=utc_offset_minutes)
+
+    def rejected(self, line, **kwargs):
+        with self.assertRaises(NormalizationError):
+            self.norm(line, **kwargs)
+
+    def test_failed_password_normalized(self):
+        event = self.norm()
+        self.assertEqual(event["event.time"], "2026-12-31T10:00:00Z")
+        self.assertEqual(event["event.outcome"], "failure")
+        self.assertEqual(event["event.action"], "ssh_password_auth")
+        self.assertEqual(event["source.ip"], "192.0.2.10")
+        self.assertEqual(event["source.port"], 50001)
+        self.assertTrue(event["event.synthetic"])
+        self.assertEqual(event["event.source"], "synthetic")
+        self.assertIsNone(event["destination.ip"])
+        self.assertIsNone(event["destination.port"])
+        self.assertTrue(eligible(event))
+
+    def test_accepted_publickey_not_failure(self):
+        event = self.norm(ACCEPTED)
+        self.assertEqual(event["event.outcome"], "success")
+        self.assertEqual(event["event.action"], "ssh_publickey_auth")
+        self.assertFalse(eligible(event))
+
+    def test_explicit_offset_converted_to_utc(self):
+        event = self.norm(utc_offset_minutes=60)
+        self.assertEqual(event["event.time"], "2026-12-31T09:00:00Z")
+
+    def test_year_boundary_is_explicit(self):
+        event = self.norm(year=2025, utc_offset_minutes=-120)
+        self.assertEqual(event["event.time"], "2025-12-31T12:00:00Z")
+
+    def test_year_missing(self):
+        with self.assertRaises(TypeError):
+            normalize(FAILED, utc_offset_minutes=0)
+
+    def test_offset_missing(self):
+        with self.assertRaises(TypeError):
+            normalize(FAILED, year=2026)
+
+    def test_boolean_year_rejected(self):
+        self.rejected(FAILED, year=True)
+
+    def test_boolean_offset_rejected(self):
+        self.rejected(FAILED, utc_offset_minutes=False)
+
+    def test_out_of_range_offset_rejected(self):
+        self.rejected(FAILED, utc_offset_minutes=900)
+
+    def test_invalid_calendar_date_rejected(self):
+        self.rejected(FAILED.replace("Dec 31", "Feb 30"))
+
+    def test_invalid_clock_rejected(self):
+        self.rejected(FAILED.replace("10:00:00", "25:00:00"))
+
+    def test_invalid_ip_rejected(self):
+        self.rejected(FAILED.replace("192.0.2.10", "999.0.2.10"))
+
+    def test_port_zero_rejected(self):
+        self.rejected(FAILED.replace("port 50001", "port 0"))
+
+    def test_port_overflow_rejected(self):
+        self.rejected(FAILED.replace("port 50001", "port 65536"))
+
+    def test_non_numeric_port_rejected(self):
+        self.rejected(FAILED.replace("port 50001", "port abc"))
+
+    def test_wrong_process_rejected(self):
+        self.rejected(FAILED.replace("sshd[100]", "cron[100]"))
+
+    def test_unrelated_message_rejected(self):
+        self.rejected(FAILED.replace("Failed password", "Connection closed"))
+
+    def test_trailing_log_injection_rejected(self):
+        self.rejected(FAILED + "\nAccepted publickey for test")
+
+    def test_success_for_invalid_user_rejected(self):
+        self.rejected(
+            ACCEPTED.replace("for test", "for invalid user test")
+        )
+
+    def test_cannot_infer_destination_address(self):
+        event = self.norm()
+        self.assertIsNone(event["destination.ip"])
+        self.assertIsNone(event["host.id"])
+
+    def test_sigma_gate_rejects_modified_outcome(self):
+        self.assertFalse(eligible({**self.norm(), "event.outcome": "unknown"}))
+
+    def test_sigma_gate_rejects_unclassified_record(self):
+        self.assertFalse(eligible({**self.norm(), "event.synthetic": False}))
+
+
+if __name__ == "__main__":
+    unittest.main()
