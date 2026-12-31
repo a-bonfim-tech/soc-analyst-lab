@@ -1,0 +1,35 @@
+{
+  "report_version": "1.0",
+  "report_id": "CASE-SYN-INTEGRATED-001",
+  "created_at": "2026-12-31T09:02:00Z",
+  "classification": "SYNTHETIC_ONLY",
+  "evidence_references": [
+    {
+      "evidence_id": "EV-HOST-001",
+      "sha256": "5ea50e7140d7f0f56998ee40d3b08830fe3269cfa6917b073e4207ad477806bb"
+    }
+  ],
+  "stages": {
+    "manifest_integrity": "PASS",
+    "source_authenticity": "NOT_VERIFIED",
+    "event_provenance": "SYNTHETIC_ONLY",
+    "network_assessment": "REVIEW",
+    "authentication_proven": false
+  },
+  "missing_evidence": [
+    "independently verified collector identity",
+    "independently verified collection authorization",
+    "trusted timestamp or digital signature",
+    "real host authentication record",
+    "verified host-to-network join keys"
+  ],
+  "limitations": [
+    "All inputs are generated synthetic fixtures.",
+    "Manifest PASS confirms declared byte/hash and internal custody consistency only.",
+    "Network assessment is metadata triage, not proof of an SSH authentication.",
+    "Zeek auth_success is unset in the synthetic fixture.",
+    "No source authenticity, authorization, signature or real custody action is independently verified.",
+    "No raw authentication message, username, credential or private host identifier is included."
+  ],
+  "conclusion": "Synthetic processing completed. No real SSH authentication, incident, source authenticity or evidentiary attribution is established."
+}
