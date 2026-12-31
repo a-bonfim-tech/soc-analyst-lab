@@ -283,6 +283,30 @@ class TestSyntheticEvidenceIntegration(unittest.TestCase):
         )
         self.assertEqual(self.ssh["auth_success"], "-")
 
+
+    def test_pipeline_generates_privacy_minimized_report(self):
+        report_module = runpy.run_path(str(HERE / "report.py"))
+        build_report = report_module["build_report"]
+        serialize_report = report_module["serialize_report"]
+        pipeline = self.run_pipeline()
+        digest = self.manifest["evidence"][0]["sha256"]
+        report = build_report(
+            pipeline,
+            report_id="CASE-SYN-INTEGRATED-001",
+            created_at="2026-12-31T10:02:00+01:00",
+            evidence_refs=[{
+                "evidence_id": "EV-HOST-001",
+                "sha256": digest,
+            }],
+        )
+        rendered = serialize_report(report)
+        self.assertEqual(report["stages"]["network_assessment"], "REVIEW")
+        self.assertEqual(report["created_at"], "2026-12-31T09:02:00Z")
+        self.assertFalse(report["stages"]["authentication_proven"])
+        self.assertNotIn("Failed password", rendered)
+        self.assertNotIn("192.0.2.10", rendered)
+        self.assertIn(digest, rendered)
+
     def test_invalid_time_is_rejected_by_normalizer(self):
         with self.assertRaises(NormalizationError):
             normalize(HOST_LINE, year=2026, utc_offset_minutes=900)
