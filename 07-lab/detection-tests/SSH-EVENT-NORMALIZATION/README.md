@@ -1,0 +1,32 @@
+# Synthetic SSH host authentication normalizer — executable prototype
+
+This is a **strict, synthetic-only** proof of concept for the [proposed event normalization contract in PR #88](https://github.com/a-bonfim-tech/soc-analyst-lab/pull/88) and [Issue #83](https://github.com/a-bonfim-tech/soc-analyst-lab/issues/83). It is **not** a production syslog parser and does not ingest physical MacBook/Kali logs or PCAPs.
+
+## Supported scope
+
+- One synthetic, single-line, yearless syslog event from a narrowly matched `sshd[pid]` envelope.
+- Two exact synthetic message patterns: `Failed password for [invalid user] ... from IP port N ssh2` and `Accepted publickey for ... from IP port N ssh2`.
+- Explicit `year` and `utc_offset_minutes`; reject unsupported time envelopes rather than inferring a year from the current date. Convert to UTC.
+- Validate a literal client IP and remote TCP port in 1–65535; reject malformed dates, timestamps, ports, IPs, processes and unrelated messages.
+- Produce normalized fields such as `event.time`, `event.original_time`, `event.outcome`, `event.action`, `process_name`, `message`, `source.ip`, `source.port` and `event.synthetic=true`. The unobserved destination and host ID remain `null`.
+- `eligible_for_failed_password_sigma` is a narrow **demonstration preprocessing gate**; it does not change the existing Sigma YAML or prove any authentication.
+
+## Verify
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover \
+  -s 07-lab/detection-tests/SSH-EVENT-NORMALIZATION \
+  -p 'test_*.py' -v
+```
+
+The 22 stdlib-only regression cases exercise valid failure/success events, explicit time provenance, UTC conversion, invalid dates/IP/ports, unsupported processes/messages, multiline contamination, and Sigma projection boundaries. The same suite is added to the main repository-validation workflow in this branch.
+
+## Evidence and compatibility limits
+
+The sample failed-password event is timestamped **Dec 31, 2026**, whereas the separate Zeek synthetic capture uses an **artificial November 2023** epoch. They are **not temporally associated** and cannot be correlated as a real or co-observed SSH login.
+
+The proof of concept does **not** read actual `auth.log`/`journald` sources, reconstruct an event from a Zeek UID, infer host IDs or destination addresses, handle full RFC syslog variants, multiline records, replay/deduplication, malicious/untrusted text, or guarantee that a record is authentic. The year and timezone must be supplied by a trusted caller in a real investigation. IPv6 recognition is syntactically narrow, and not a comprehensive coverage claim.
+
+The proposed contract has additional requirements (source provenance assurance, exclusion counts, deduplication policy, cross-year ambiguity decisions, independent mapping of network/host evidence). Those remain **unimplemented** here. Treat any successful test solely as validation of an isolated synthetic example.
+
+This PR must remain separate from #84–#88, and Issue #83 remains open until specifically authorized, independently sourced real evidence can be correlated.
